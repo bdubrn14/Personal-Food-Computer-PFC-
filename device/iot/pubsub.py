@@ -110,7 +110,7 @@ class PubSub:
         self.logger.debug("Creating mqtt client")
 
         # Initialize client object
-        self.client = mqtt.Client(client_id=self.client_id, userdata=self.ref_self)
+        self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION1, client_id=self.client_id, userdata=self.ref_self)
 
         # Create json web token
         try:

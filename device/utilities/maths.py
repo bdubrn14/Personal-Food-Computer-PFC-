@@ -200,7 +200,7 @@ def nnls(A: numpy.ndarray, b: numpy.ndarray, tol: float = 1e-8) -> numpy.ndarray
     if nvar != A_dot_b.shape[0]:
         raise ValueError("incompatible dimensions")
 
-    P_bool = numpy.zeros(nvar, numpy.bool)
+    P_bool = numpy.zeros(nvar, bool)
     x = numpy.zeros(nvar, dtype=A_dot_A.dtype)
     s = numpy.empty_like(x)
     w = A_dot_b

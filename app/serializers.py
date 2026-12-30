@@ -64,13 +64,13 @@ class RecipeTransitionSerializer(serializers.HyperlinkedModelSerializer):
 
 class CultivarSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
-        model = RecipeModel
+        model = CultivarModel
         fields = ("uuid", "name", "json")
 
 
 class CultivationMethodSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
-        model = RecipeModel
+        model = CultivationMethodModel
         fields = ("uuid", "name", "json")
 
 

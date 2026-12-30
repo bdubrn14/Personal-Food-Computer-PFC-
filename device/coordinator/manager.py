@@ -296,10 +296,22 @@ class CoordinatorManager(StateMachineManager):
         # Spawn managers
         if not self.new_config:
             self.recipe.spawn()
-            self.iot.spawn()
-            self.resource.spawn()
-            self.network.spawn()
-            self.upgrade.spawn()
+            if settings.PFC_LOCAL_ONLY:
+                # Legacy cloud and host network/upgrade managers are inert locally.
+                from device.iot import modes as iot_modes
+                self.iot.mode = iot_modes.DISCONNECTED
+                self.iot.is_connected = False
+                self.iot.is_registered = False
+                self.network.is_connected = False
+                self.network.ip_address = "127.0.0.1"
+                self.network.wifi_ssids = []
+                self.resource.status = "Local simulation: cleanup disabled"
+                self.upgrade.status = "Legacy package upgrades disabled"
+            else:
+                self.iot.spawn()
+                self.resource.spawn()
+                self.network.spawn()
+                self.upgrade.spawn()
 
         # Create and spawn peripherals
         self.logger.debug("Creating and spawning peripherals")

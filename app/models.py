@@ -9,7 +9,7 @@ from typing import Any
 from django.db import models
 
 # from django.contrib.postgres.fields import JSONField
-from jsonfield import JSONField
+from django.db.models import JSONField
 
 
 class StateModel(models.Model):

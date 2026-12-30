@@ -2,11 +2,11 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.min.css' %}">
-    <script defer src="{% static 'fontawesome/js/fontawesome-all.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <script defer src="{% static 'vendor/fontawesome/all.min.js' %}"></script>
 
-    <script src="{% static 'bootstrap/js/jquery.min.js' %}"></script>
-    <script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 
     
     <meta charset="utf-8">
@@ -37,18 +37,18 @@
     <header>
       <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <a class="navbar-brand" href="#">OpenAg Brain</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul class="navbar-nav mr-auto">
+          <ul class="navbar-nav me-auto">
 
       {% if not user.is_authenticated %}
             <li><a class="nav-link" href="{% url 'login' %}">Login</a></li>
       {% else %}
 
             <li {% if 'dashboard' in request.path %} class="active nav-item"{% else %} class="nav-item" {% endif %}>
-              <a class="nav-link" href="{% url 'dashboard' %}">Dashboard<span class="sr-only">(current)</span></a>
+              <a class="nav-link" href="{% url 'dashboard' %}">Dashboard<span class="visually-hidden">(current)</span></a>
             </li>
 
             <li {% if 'peripherals' in request.path %} class="active nav-item"{% else %} class="nav-item" {% endif %}>
@@ -56,7 +56,7 @@
             </li>
 
             <li class="dropdown">
-              <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><span class="caret">Provision</span></a>
+              <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"><span class="caret">Provision</span></a>
               <ul class="dropdown-menu bg-dark">
                 <li><a class="nav-link" href="{% url 'device-config' %}">Config</a></li>
                 <li><a class="nav-link" href="{% url 'connect' %}">Connect</a></li>
@@ -66,7 +66,7 @@
             </li>
 
             <li class="dropdown">
-              <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><span class="caret">System</span></a>
+              <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"><span class="caret">System</span></a>
               <ul class="dropdown-menu bg-dark">
                 <li><a class="nav-link" href="{% url 'admin:index' %}" target="_blank">Admin</a></li>
                 <li><a class="nav-link" href="/api" target="_blank">API</a></li>
@@ -80,15 +80,15 @@
             </li>
 
             <li class="dropdown">
-              <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><span class="caret">User</span></a>
+              <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"><span class="caret">User</span></a>
               <ul class="dropdown-menu bg-dark">
                 <li><a class="nav-link" href="{% url 'change_password' %}">Password</a></li>
-                <li><a class="nav-link" href="{% url 'logout' %}">Logout</a></li>
+                <li><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="btn btn-link nav-link" type="submit">Logout</button></form></li>
               </ul>
             </li>
 
             <li class="dropdown">
-              <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#"><span class="caret">Help</span></a>
+              <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"><span class="caret">Help</span></a>
               <ul class="dropdown-menu bg-dark">
                 <li><a class="nav-link" href="https://github.com/OpenAgInitiative/openag-device-software/blob/master/README.md" target="_blank">Read Me</a></li>
                 <li><a class="nav-link" href="https://github.com/OpenAgInitiative/openag-device-software/blob/master/LICENSE" target="_blank">License</a></li>
@@ -105,6 +105,7 @@
       </nav>
     </header>
     <main>
+      <div class="alert alert-warning m-2" role="status"><strong>LOCAL SIMULATION</strong> – no physical outputs or cloud connection enabled.</div>
       {% block content %}
       {% endblock %}
     </main>

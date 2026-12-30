@@ -261,19 +261,19 @@
       console.log("peripheral.mode = ", peripheral.mode)
 
       if (peripheral.mode == "NORMAL") {
-        var reportedValueTemplate = `<a class="badge badge-success" data-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
+        var reportedValueTemplate = `<a class="badge bg-success" data-bs-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
       }
       else if ((peripheral.mode == "INIT") || (peripheral.mode == "SETUP")) {
-        var reportedValueTemplate = `<a class="badge badge-warning" data-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
+        var reportedValueTemplate = `<a class="badge bg-warning" data-bs-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
       }
       else if ((peripheral.mode == "CALIBRATE") || (peripheral.mode == "MANUAL")) {
-        var reportedValueTemplate = `<a class="badge badge-info" data-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
+        var reportedValueTemplate = `<a class="badge bg-info" data-bs-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
       }
       else {
-        var reportedValueTemplate = `<a class="badge badge-danger" data-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
+        var reportedValueTemplate = `<a class="badge bg-danger" data-bs-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
       }
 
-      // var reportedValueTemplate = `<a class="badge badge-secondary" data-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
+      // var reportedValueTemplate = `<a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button";">Mode: ${peripheral.mode}</a>`
       peripheralCardHeader.insertAdjacentHTML('beforeend', reportedValueTemplate);
 
 
@@ -295,7 +295,7 @@
 
         // Inject badge string
         var reportedValueTemplate = `
-          <a class="badge badge-secondary" data-toggle="collapse" href="" role="button";">${badgeString}</a>
+          <a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button";">${badgeString}</a>
         `
         peripheralCardHeader.insertAdjacentHTML('beforeend', reportedValueTemplate);
       }
@@ -319,7 +319,7 @@
 
         // Inject badge string
         var reportedValueTemplate = `
-          <a class="badge badge-secondary" data-toggle="collapse" href="" role="button";">${badgeString}</a>
+          <a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button";">${badgeString}</a>
         `
         peripheralCardHeader.insertAdjacentHTML('beforeend', reportedValueTemplate);
       }
@@ -334,7 +334,7 @@
 
         // Create event buttons
         var eventButtonTemplate = `
-          <a class="badge badge-secondary" data-toggle="collapse" href="" role="button" onclick="showEvent('${event.id}');">${event.name}</a>
+          <a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button" onclick="showEvent('${event.id}');">${event.name}</a>
         `
         peripheralCardHeader.insertAdjacentHTML('beforeend', eventButtonTemplate);
 
@@ -358,7 +358,7 @@
 
               <div class="alert alert-danger alert-dismissible fade collapse" role="alert" id="${event.id}ErrorAlert"><span id="${event.id}ErrorAlertMessage"></span></div>
               <div class="collapse" id="${event.id}NextButton">
-                <button class="btn" type="button" data-target="#${event.id}Card" data-toggle="collapse" style="float: right;">Done</button>
+                <button class="btn" type="button" data-bs-target="#${event.id}Card" data-bs-toggle="collapse" style="float: right;">Done</button>
               </div>
             </div>
           </div>`
@@ -377,7 +377,7 @@
                     <div class="card-body">
                       <h5 class="card-title">${event.name}</h5>
                       <h6 class="card-subtitle mb-2 text-muted">${event.description}</h6>
-                      <button class="btn" type="button" data-target="#${event.id}Carousel" data-slide="next" style="float: right;">Next</button>
+                      <button class="btn" type="button" data-bs-target="#${event.id}Carousel" data-bs-slide="next" style="float: right;">Next</button>
                     </div>
                   </div>`
 
@@ -420,7 +420,7 @@
                           <div class="card-body">
                             <h5 class="card-title">Finished</h5>
                             <h6 class="card-subtitle mb-2 text-muted">Successfully completed ${event.name}.</h6>
-                            <button class="btn" type="button" data-target="#${event.id}Card" data-toggle="collapse" style="float: right;">Done</button>
+                            <button class="btn" type="button" data-bs-target="#${event.id}Card" data-bs-toggle="collapse" style="float: right;">Done</button>
                           </div>
                         </div>
 
