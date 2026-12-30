@@ -27,3 +27,7 @@ staticfiles/
 hostapd.conf
 rc.local
 openag_brain
+
+.venv/
+.pfc-local/
+.frontend-tmp/

@@ -12,13 +12,14 @@ from django.contrib.auth.decorators import login_required
 from django.db.models.query import QuerySet
 
 from django.conf import settings
+from django.http import JsonResponse
 
 # Import django rest modules
 from rest_framework import views, viewsets
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.request import Request
-from rest_framework.decorators import list_route, detail_route, permission_classes
+from rest_framework.decorators import action
 from rest_framework.renderers import JSONRenderer, TemplateHTMLRenderer
 
 # Import app modules
@@ -28,7 +29,7 @@ from app import forms, models, serializers, viewers
 from device.utilities import logger, system
 
 # Initialize project root
-PROJECT_ROOT = str(os.getenv("PROJECT_ROOT", ""))
+PROJECT_ROOT = str(os.getenv("PROJECT_ROOT") or os.path.dirname(os.path.dirname(__file__)))
 
 # Initialize file paths
 APP_NAME = "app"
@@ -41,6 +42,25 @@ STORED_IMAGE_PATH = settings.DATA_PATH + "/images/stored/*.png"
 
 # DEVICE_CONFIG_PATH = "data/config/device.txt"
 DEVICE_CONFIG_PATH = os.path.join(settings.DATA_PATH, "config", "device.txt")
+
+
+def request_mapping(data):
+    """Accept both DRF JSON mappings and existing HTML form POSTs."""
+    return data.dict() if hasattr(data, "dict") else dict(data)
+
+
+def healthz(request):
+    coordinator = apps.get_app_config(APP_NAME).coordinator
+    return JsonResponse({
+        "mode": "simulation",
+        "coordinator": coordinator.mode if coordinator else "not started",
+        "hardware": False,
+        "cloud": False,
+    })
+
+
+def unavailable(message):
+    return Response({"message": message}, status=409)
 
 
 ##### API Views ########################################################################
@@ -64,6 +84,8 @@ class Dashboard(views.APIView):
         # Get managers
         app_config = apps.get_app_config(APP_NAME)
         coordinator = app_config.coordinator
+        if coordinator is None:
+            return Response({"message": "Start the local simulation with ./simulate.sh."}, status=503)
         network = coordinator.network
         recipe = coordinator.recipe
 
@@ -525,17 +547,17 @@ class StateViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
 
-class EventViewSet(viewsets.ModelViewSet):
+class EventViewSet(viewsets.GenericViewSet):
     """View set for creating peripheral and controller events."""
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def create(self, request: Request) -> Response:
         """Creates a new event."""
 
         # Get parameters
         try:
-            request_dict = request.data.dict()
+            request_dict = request_mapping(request.data)
         except Exception as e:
             message = "Unable to create request dict: {}".format(e)
             return Response(message, 400)
@@ -563,7 +585,7 @@ class EnvironmentViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
 
-class RecipeViewSet(viewsets.ModelViewSet):
+class RecipeViewSet(viewsets.ReadOnlyModelViewSet):
     """View set for recipe interactions."""
 
     # Initialize view set parameters
@@ -583,12 +605,12 @@ class RecipeViewSet(viewsets.ModelViewSet):
         """Creates a recipe."""
         self.logger.debug("Creating recipe")
 
-        # Initialize permission classes
-        permission_classes = [IsAuthenticated, IsAdminUser]
+        if not request.user.is_staff:
+            return Response({"message": "Administrator required"}, status=403)
 
         # Get recipe json
         try:
-            request_dict = request.data.dict()
+            request_dict = request_mapping(request.data)
             recipe_json = request_dict["json"]
         except KeyError as e:
             message = "Unable to create recipe, {} is required".format(e)
@@ -608,19 +630,22 @@ class RecipeViewSet(viewsets.ModelViewSet):
         self.logger.debug("Returning response: {}".format(response))
         return Response(response, status)
 
-    @detail_route(methods=["post"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsAdminUser])
     def start(self, request: Request, uuid: str) -> Response:
         """Starts a recipe."""
         self.logger.debug("Starting recipe")
         self.logger.debug("request type = {}".format(type(request)))
 
         # Get optional timestamp parameter
-        request_dict = request.data.dict()
+        request_dict = request_mapping(request.data)
         timestamp_ = request_dict.get("timestamp")
 
         # Ensure timestamp format
         if timestamp_ != None and timestamp_ != "":
-            timestamp = float(timestamp_)
+            try:
+                timestamp = float(timestamp_)
+            except (TypeError, ValueError):
+                return Response({"message": "Invalid timestamp"}, 400)
         else:
             timestamp = None  # type: ignore
 
@@ -640,7 +665,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         self.logger.debug("res type = {}".format(type(res)))
         return Response(response, status)
 
-    @list_route(methods=["post"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["post"], permission_classes=[IsAuthenticated, IsAdminUser])
     def stop(self, request: Request) -> Response:
         """Stops a recipe."""
         self.logger.debug("Stopping recipe")
@@ -772,7 +797,7 @@ class DeviceConfigViewSet(viewsets.ModelViewSet):
         queryset = models.DeviceConfigModel.objects.all()
         return queryset
 
-    @detail_route(methods=["post"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsAdminUser])
     def load(self, request: Request, uuid: str) -> Response:
         """Loads a device config."""
         self.logger.debug("Loading device config")
@@ -794,13 +819,13 @@ class DeviceConfigViewSet(viewsets.ModelViewSet):
         return Response(response, status)
 
 
-class SystemViewSet(viewsets.ModelViewSet):
+class SystemViewSet(viewsets.GenericViewSet):
     """View set for system interactions."""
 
     # Initialize logger
     logger = logger.Logger("SystemViewSet", "app")
 
-    @list_route(methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
     def info(self, request: Request) -> Response:
         """Gets system info."""
         self.logger.debug("Getting system info")
@@ -823,13 +848,13 @@ class SystemViewSet(viewsets.ModelViewSet):
             return Response({"message": message}, 500)
 
 
-class NetworkViewSet(viewsets.ModelViewSet):
+class NetworkViewSet(viewsets.GenericViewSet):
     """View set for network interactions."""
 
     # Initialize logger
     logger = logger.Logger("NetworkViewSet", "app")
 
-    @list_route(methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
     def info(self, request: Request) -> Response:
         """Gets network info."""
         self.logger.debug("Getting network info")
@@ -850,106 +875,30 @@ class NetworkViewSet(viewsets.ModelViewSet):
         self.logger.debug("Returning response: {}".format(response))
         return Response(response, 200)
 
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def joinwifi(self, request: Request) -> Response:
-        """Joins wifi network."""
-        self.logger.debug("Joining wifi")
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
-        # Get network manager
-        app_config = apps.get_app_config(APP_NAME)
-        network_manager = app_config.coordinator.network
-
-        # Join wifi
-        try:
-            message, status = network_manager.join_wifi(request.data.dict())
-        except Exception as e:
-            message = "Unable to join wifi, unhandled exception: `{}`".format(type(e))
-            self.logger.exception(message)
-            status = 500
-
-        # Build and return response
-        response = {"message": message}
-        self.logger.debug("Returning response: {}".format(response))
-        return Response(response, status)
-
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def joinwifiadvanced(self, request: Request) -> Response:
-        """Joins wifi network with advanced config."""
-        self.logger.debug("Joining wifi advanced")
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
-        # Get network manager
-        app_config = apps.get_app_config(APP_NAME)
-        network_manager = app_config.coordinator.network
-
-        # Join wifi advanced
-        try:
-            message, status = network_manager.join_wifi_advanced(request.data.dict())
-        except Exception as e:
-            message = "Unable to join wifi advanced, unhandled "
-            "exception: `{}`".format(type(e))
-            self.logger.exception(message)
-            status = 500
-
-        # Build and return response
-        response = {"message": message}
-        self.logger.debug("Returning response: {}".format(response))
-        return Response(response, status)
-
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def deletewifis(self, request: Request) -> Response:
-        """Deletes stored wifi access points."""
-        self.logger.debug("Deleting wifi access points")
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
-        # Get network manager
-        app_config = apps.get_app_config(APP_NAME)
-        network_manager = app_config.coordinator.network
-
-        # Delete wifis
-        try:
-            message, status = network_manager.delete_wifis()
-        except Exception as e:
-            message = "Unable to delete wifis, unhandled "
-            "exception: `{}`".format(type(e))
-            status = 500
-
-        # Build and return response
-        response = {"message": message}
-        self.logger.debug("Returning response: {}".format(response))
-        return Response(response, status)
-
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def disableraspiaccesspoint(self, request: Request) -> Response:
-        """Disables raspberry pi access point."""
-        self.logger.debug("Disabling raspberry pi access point")
-
-        # Get network manager
-        app_config = apps.get_app_config(APP_NAME)
-        network_manager = app_config.coordinator.network
-        iot_manager = app_config.coordinator.iot
-
-        # Disable raspi access point
-        try:
-            message, status = network_manager.disable_raspi_access_point()
-        except Exception as e:
-            message = "Unable to disable raspi access point, unhandled exception: `{}`".format(
-                type(e)
-            )
-            self.logger.exception(message)
-            status = 500
-
-        # Build and return response
-        response = {"message": message}
-        self.logger.debug("Returning response: {}".format(response))
-        return Response(response, status)
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
 
-class IotViewSet(viewsets.ModelViewSet):
+class IotViewSet(viewsets.GenericViewSet):
     """View set for iot interactions."""
 
     # Initialize logger
     logger = logger.Logger("IotViewSet", "app")
 
-    @list_route(methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
     def info(self, request: Request) -> Response:
         """Gets iot info."""
         self.logger.debug("Getting iot info")
@@ -970,102 +919,31 @@ class IotViewSet(viewsets.ModelViewSet):
         self.logger.debug("Returning response: {}".format(response))
         return Response(response, 200)
 
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def register(self, request: Request) -> Response:
-        """Registers device with google cloud platform."""
-        self.logger.debug("Registering device with iot cloud")
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
-        # Get iot manager
-        app_config = apps.get_app_config(APP_NAME)
-        iot_manager = app_config.coordinator.iot
-
-        # Register device
-        iot_manager.register()
-
-        # Build response
-        response = {"message": "Successfully registered"}
-
-        # Return response
-        self.logger.debug("Returning response: {}".format(response))
-        return Response(response, 200)
-
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def reregister(self, request: Request) -> Response:
-        """Unregisters device with google cloud platform."""
-        self.logger.debug("Re-registering device with iot cloud")
-
-        # Get iot manager
-        app_config = apps.get_app_config(APP_NAME)
-        iot_manager = app_config.coordinator.iot
-
-        # Unregister device
-        message, status = iot_manager.reregister()
-
-        # Build response
-        response = {"message": message}
-
-        # Return response
-        self.logger.debug("Returning response: {}".format(response))
-        return Response(response, status)
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
 
-class UpgradeViewSet(viewsets.ModelViewSet):
+class UpgradeViewSet(viewsets.GenericViewSet):
     """View set for interactions with device upgrades."""
 
     # Initialize logger
     logger = logger.Logger("UpgradeViewSet", "app")
 
-    @list_route(methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
     def check(self, request: Request) -> Response:
-        """Checks for software upgrades."""
-        self.logger.debug("Checking for software upgrades")
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
-        # Get upgrade manager
-        app_config = apps.get_app_config(APP_NAME)
-        upgrade = app_config.coordinator.upgrade
-
-        # Check for upgrades
-        message, status = upgrade.check()
-
-        # Build response message
-        response = {
-            "message": message,
-            "status": upgrade.status,
-            "upgrade_available": upgrade.upgrade_available,
-            "current_version": upgrade.current_version,
-            "upgrade_version": upgrade.upgrade_version,
-        }
-
-        # Return response
-        self.logger.debug("Returning response: {}".format(response))
-        return Response(response, status)
-
-    @list_route(methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["GET"], permission_classes=[IsAuthenticated, IsAdminUser])
     def upgrade(self, request: Request) -> Response:
-        """Upgrades software."""
-        self.logger.debug("Upgrading software")
-
-        # Get upgrade manager
-        app_config = apps.get_app_config(APP_NAME)
-        upgrade = app_config.coordinator.upgrade
-
-        # Upgrade software
-        message, status = upgrade.upgrade()
-
-        # Build response message
-        response = {
-            "message": message,
-            "status": upgrade.status,
-            "upgrade_available": upgrade.upgrade_available,
-            "current_version": upgrade.current_version,
-            "upgrade_version": upgrade.upgrade_version,
-        }
-
-        # Return response
-        self.logger.info("Returning response: {}".format(response))
-        return Response(response, status)
+        return unavailable("Host changes and legacy cloud services are disabled in local simulation.")
 
 
+@login_required
 def change_password(request: Request) -> render:
     """Changes password."""
     if request.method == "POST":
@@ -1084,14 +962,14 @@ def change_password(request: Request) -> render:
 
 # just for MW demo
 # ------------------------------------------------------------------------------
-class LEDViewSet(viewsets.ModelViewSet):
+class LEDViewSet(viewsets.GenericViewSet):
     # Initialize logger
     logger = logger.Logger("LEDViewSet", "app")
 
     # --------------------------------------------------------------------------
     def send_event(self, etype: str, value: str = None) -> Response:
         v = ""
-        if value is not None and value is not "":
+        if value is not None and value != "":
             v = ',"value":"' + value + '"'
 
         edict = {
@@ -1107,21 +985,21 @@ class LEDViewSet(viewsets.ModelViewSet):
 
     # --------------------------------------------------------------------------
     # Send LED peripheral the manual mode command
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def manual(self, request: Request) -> Response:
         self.logger.debug("Put LED in manual mode via REST API.")
         return self.send_event(etype="Enable Manual Mode")
 
     # --------------------------------------------------------------------------
     # Send LED peripheral the reset event
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def reset(self, request: Request) -> Response:
         self.logger.debug("Reset LED.")
         return self.send_event(etype="Reset")
 
     # --------------------------------------------------------------------------
     # Send LED peripheral the set channel event
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def set_channel(self, request: Request) -> Response:
 
         # Get parameters
@@ -1145,21 +1023,21 @@ class LEDViewSet(viewsets.ModelViewSet):
 
     # --------------------------------------------------------------------------
     # Send LED peripheral the Turn On event
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def turn_on(self, request: Request) -> Response:
         self.logger.debug("Turn On LED.")
         return self.send_event(etype="Turn On")
 
     # --------------------------------------------------------------------------
     # Send LED peripheral the Turn Off event
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def turn_off(self, request: Request) -> Response:
         self.logger.debug("Turn Off LED.")
         return self.send_event(etype="Turn Off")
 
     # --------------------------------------------------------------------------
     # Send LED peripheral the fade event
-    @list_route(methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
+    @action(detail=False, methods=["POST"], permission_classes=[IsAuthenticated, IsAdminUser])
     def fade(self, request: Request) -> Response:
         self.logger.debug("Fade LED.")
         return self.send_event(etype="Fade")

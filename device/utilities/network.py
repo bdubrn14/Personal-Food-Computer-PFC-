@@ -5,9 +5,7 @@ import os, sys, subprocess, socket, urllib.request, re
 from typing import List, Dict, Union
 
 # REMOVE ME!!
-ROOT_DIR = os.environ["PROJECT_ROOT"]
-sys.path.append(ROOT_DIR)
-os.chdir(ROOT_DIR)
+ROOT_DIR = os.environ.get("PROJECT_ROOT") or os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 
 # Import device utilities
 from device.utilities import system
@@ -30,8 +28,11 @@ logger = Logger("NetworkUtility", "network")
 
 def is_connected() -> bool:
     """Checks if connected to network."""
+    if os.getenv("SIMULATE", "true") == "true":
+        return False
     try:
-        urllib.request.urlopen("https://google.com")
+        with urllib.request.urlopen("https://google.com", timeout=5):
+            pass
         return True
     except urllib.error.URLError as e:  # type: ignore
         logger.debug("Network is not connected: {}".format(e))

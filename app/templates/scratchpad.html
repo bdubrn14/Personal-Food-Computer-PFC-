@@ -216,13 +216,13 @@
     <div class="card" >
       <div class="card-header">
         <h4>AtlasEC-1</h4>
-        <a class="badge badge-warning" data-toggle="collapse" href="" role="button" onclick="expand('Health');">Health: 80%</a>
-        <a class="badge badge-success" data-toggle="collapse" href="" role="button" onclick="expand('Mode');">Mode: NORMAL</a>
-        <a class="badge badge-primary" data-toggle="collapse" href="" role="button" onclick="expand('EC');">EC: 10.2 mS/cm</a>
-        <a class="badge badge-secondary" data-toggle="collapse" href="" role="button" onclick="expand('Set Sampling Interval');">Set Sampling Interval</a>
-        <a class="badge badge-secondary" data-toggle="collapse" href="" role="button" onclick="expand('Set I2C Address');">Set I2C Address</a>
-        <a class="badge badge-secondary" data-toggle="collapse" href="" role="button" onclick="show_event('One Point Calibration');">One Point Calibration</a>
-        <a class="badge badge-secondary" data-toggle="collapse" href="" role="button" onclick="show_event('Two Point Calibration');">Two Point Calibration</a>
+        <a class="badge bg-warning" data-bs-toggle="collapse" href="" role="button" onclick="expand('Health');">Health: 80%</a>
+        <a class="badge bg-success" data-bs-toggle="collapse" href="" role="button" onclick="expand('Mode');">Mode: NORMAL</a>
+        <a class="badge bg-primary" data-bs-toggle="collapse" href="" role="button" onclick="expand('EC');">EC: 10.2 mS/cm</a>
+        <a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button" onclick="expand('Set Sampling Interval');">Set Sampling Interval</a>
+        <a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button" onclick="expand('Set I2C Address');">Set I2C Address</a>
+        <a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button" onclick="show_event('One Point Calibration');">One Point Calibration</a>
+        <a class="badge bg-secondary" data-bs-toggle="collapse" href="" role="button" onclick="show_event('Two Point Calibration');">Two Point Calibration</a>
       </div>
 
       <div class="collapse" id="healthCard">
@@ -230,7 +230,7 @@
           <h5 class="card-title">Health</h5>
           <p class="card-text">Health is the percentage of successful updates in a given period. E.g. if a sensor tries to take 
             10 readings and 8 of them are valid, the sensor health is 80%. TODO: Display more granular health info. </p>
-          <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#collapseHealth" aria-expanded="false" aria-controls="collapseHealth">Got it!</button>
+          <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHealth" aria-expanded="false" aria-controls="collapseHealth">Got it!</button>
         </div>
       </div>
 
@@ -239,7 +239,7 @@
           <h5 class="card-title">Mode</h5>
           <p class="card-text">This is the current state machine mode. TODO: Display more granular health info.</p>
           <button class="btn btn-secondary" type="button">Reset</button>
-          <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#collapseMode" aria-expanded="false" aria-controls="collapseMode">Done!</button>
+          <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMode" aria-expanded="false" aria-controls="collapseMode">Done!</button>
         </div>
       </div>
 
@@ -247,7 +247,7 @@
         <div class="card-body">
           <h5 class="card-title">Electrical Conductivity</h5>
           <p class="card-text">Electrical Conductivity is the measure of... TODO: Display EC value, compensation varaibles, accuracy, etc. </p>
-          <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#collapseEC" aria-expanded="false" aria-controls="collapseEC">Got it!</button>
+          <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEC" aria-expanded="false" aria-controls="collapseEC">Got it!</button>
         </div>
       </div>
 
@@ -264,7 +264,7 @@
             </div>
           </div>
 
-          <button class="btn btn-secondary" type="button" data-toggle="collapse" data-target="#collapseI2CAddress" aria-expanded="false" aria-controls="collapseI2CAddress">Set!</button>
+          <button class="btn btn-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseI2CAddress" aria-expanded="false" aria-controls="collapseI2CAddress">Set!</button>
         </div>
       </div>
 
@@ -294,7 +294,7 @@
               <div class="card-body">
                 <h5 class="card-title">One-Point Calibration</h5>
                 <h6 class="card-subtitle mb-2 text-muted">Here are some general instructions / overview of a one point calibration. What the process entails and what materials you will need.</h6>
-                <button class="btn" type="button" data-target="#onePointCalibrationCarousel" data-slide="next" style="float: right;">Next</button>
+                <button class="btn" type="button" data-bs-target="#onePointCalibrationCarousel" data-bs-slide="next" style="float: right;">Next</button>
               </div>
             </div>
 
@@ -309,7 +309,7 @@
                 <div class="alert alert-danger alert-dismissible fade collapse" role="alert" id="enableCalibrationModeErrorAlert">Error!</div>
                 <div class="collapse" id="enableCalibrationModeNextButton">
                   <button class="btn" type="button" onClick="nextEvent('One Point Calibration', 'Enable Calibration Mode')" style="float: right;">Next</button>
-                   <!-- <button class="btn" type="button" data-target="#onePointCalibrationCarousel" data-slide="next" style="float: right;">Next</button> -->
+                   <!-- <button class="btn" type="button" data-bs-target="#onePointCalibrationCarousel" data-bs-slide="next" style="float: right;">Next</button> -->
                 </div>
               </div>
             </div>
@@ -361,7 +361,7 @@
               <div class="card-body">
                 <h5 class="card-title">Completed!</h5>
                 <h6 class="card-subtitle mb-2 text-muted">One point calibration completely successfully </h6>
-                <button class="btn" type="button" data-target="#onePointCalibrationCard" data-toggle="collapse" style="float: right;">Done</button>
+                <button class="btn" type="button" data-bs-target="#onePointCalibrationCard" data-bs-toggle="collapse" style="float: right;">Done</button>
               </div>
             </div>
 

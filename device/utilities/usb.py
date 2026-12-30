@@ -1,5 +1,7 @@
 # Import standard python modules
-import pyudev, glob, subprocess
+import glob, subprocess, sys
+if sys.platform.startswith('linux'):
+    import pyudev
 
 # Import python types
 from typing import List

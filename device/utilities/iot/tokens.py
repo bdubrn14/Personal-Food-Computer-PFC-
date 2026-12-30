@@ -21,7 +21,7 @@ class JsonWebToken(NamedTuple):
     @property
     def is_expired(self) -> bool:
         """Checks if token is expired."""
-        current_timestamp = datetime.datetime.utcnow().timestamp()
+        current_timestamp = datetime.datetime.now(datetime.timezone.utc).timestamp()
         return current_timestamp > self.expiration_timestamp
 
 
@@ -35,8 +35,8 @@ def create_json_web_token(
     logger.debug("Creating json web token")
 
     # Initialize token variables
-    issued_timestamp = datetime.datetime.utcnow().timestamp()
-    time_delta = datetime.timedelta(minutes=time_to_live_minutes).seconds
+    issued_timestamp = datetime.datetime.now(datetime.timezone.utc).timestamp()
+    time_delta = datetime.timedelta(minutes=time_to_live_minutes).total_seconds()
     expiration_timestamp = issued_timestamp + time_delta
 
     # Build token

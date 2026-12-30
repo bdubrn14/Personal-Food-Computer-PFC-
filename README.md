@@ -1,7 +1,59 @@
 # OpenAg Device Software
 Software for running controlled grow environments on embedded linux devices such Raspberry Pi and Beaglebone. 
 
-## Overview
+## Modernization preview (Python 3.12, Django 5.2 LTS)
+
+**Local simulation only.** This branch retains the 2019 source, component profiles, recipes,
+data schemas and local dashboard/API, but disables the retired OpenAg cloud workflow,
+host networking, automatic OS upgrades and physical I/O. It is not a firmware release.
+Do not use it to energize lights, heaters, pumps or dosing equipment.
+
+### Quick start (Linux or macOS, Python 3.12)
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+export STORAGE_LOCATION="$PWD/.pfc-local"
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py createsuperuser
+./simulate.sh
+```
+
+Open http://127.0.0.1:8000/accounts/login/ and sign in with the local account.
+The launcher generates and persists a random secret; it binds only to loopback.
+For the PFC3 v0.4.0 profile, before starting the app, run:
+
+```sh
+mkdir -p .pfc-local/config
+printf 'pfc3-v0.4.0\n' > .pfc-local/config/device.txt
+```
+
+The default profile is unspecified. Other profiles are in [data/devices](data/devices/).
+Use `./simulate.sh --port 8001` for a different local port. PFC3's legacy simulated
+peripheral fixtures may still log unsupported mock I2C commands; a NORMAL coordinator
+is not evidence that every peripheral or a real grow cycle is functioning.
+
+### Tests and changes
+
+```sh
+.venv/bin/python -m pip install -r requirements-dev.txt
+./test.sh tests/test_modernization.py device/utilities/tests/test_accessors.py device/utilities/tests/test_bitwise.py device/utilities/tests/test_functiontools.py device/utilities/tests/test_maths.py device/controllers/modules/pid/tests/test_pid.py -q
+```
+
+The legacy installer is intentionally disabled. Older documentation below is kept for
+historical/reference use only; do not follow its system modification or cloud setup steps.
+The original database migration is preserved, with a second migration to Django's native
+JSONField. Before migrating any existing data, back up the original DB and use a copy in
+an isolated storage directory. No real-world data/hardware has been upgraded or tested.
+The dashboard assets are bundled locally (Bootstrap 5, jQuery 3, Font Awesome 6); their
+licenses accompany them. The major Python dependencies were refreshed and legacy cloud
+paths retained for reference only. A safe production hardware bring-up requires separate
+electrical and driver verification and an independently reviewed fail-safe design.
+
+**Construction references:** [Bryan’s PFC EDU v4 mechanical/electrical hardware archive](https://github.com/bdubrn14/openag-mechanical-prj-pfc-edu-v4.0-drawings-pdf-pfc-edu_assembly.PDF).
+Drawings are separate from device software and do not establish hardware compatibility.
+
+## Overview (historical source documentation)
 This software is designed to be used on any embedded linux devices. 
 It currently supports the Beaglebone, Raspberry Pi, and Standalone Linux-machines with a usb-to-i2c dongle.
 It can easily be adaped to a new platform such as a Dragonboard 410C or an Orange Pi.

@@ -1,24 +1,14 @@
-Django==1.11.20
-pytest-cov==2.5.1
-mypy==0.600
-django-cors-headers==2.5.2
-djangorestframework==3.7.3
-jsonschema==2.6.0
-numpy==1.14.3
-pytest==3.5.1
-pytest-django==3.2.1
-google-api-python-client==1.6.5
-google-auth-httplib2==0.0.3
-google-auth==1.4.1
-google-cloud-pubsub==0.32.1
-cryptography==2.3
-pyjwt==1.6.0
-paho-mqtt==1.3.1
-pyudev==0.21.0
-whitenoise==4.1
-django-bootstrap-static==4.0.0
-django-tempus-dominus==5.0.1.2
-django-jquery==3.1.0
-jsonfield==2.0.2
-pyftdi==0.29.3
-pygame==1.9.4
+# Supported local development/runtime on Python 3.12+
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4
+django-cors-headers>=4.7,<5
+jsonschema>=4.23,<5
+numpy>=1.26.4,<3
+PyJWT[crypto]>=2.10,<3
+paho-mqtt>=2.1,<3
+pyudev>=0.24,<1; sys_platform == "linux"
+pyftdi>=0.56,<1
+pygame>=2.6.1,<3
+whitenoise>=6.8,<7
+# Legacy migrations retain the original JSONField definition; current models use native JSONField.
+jsonfield>=3.1,<4
